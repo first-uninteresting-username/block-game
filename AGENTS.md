@@ -8,7 +8,7 @@ Build only what the spec covers; propose anything else to the maintainer before 
 
 - 8×8 board. Three pieces per set, from the fixed set in `game/Pieces.kt`, with no rotation. Drag and drop. Full rows and columns clear.
 - No loss from bad luck: every dealt set must fit in full, in some order, on the board it is dealt for.
-- Scoring: 1 per cell placed, plus 10·n² × the streak multiplier for clearing n lines in one move. The multiplier grows by 1 with each move that clears and resets after 3 moves without a clear. A full-board clear adds +300.
+- Scoring: 1 per cell placed, plus 10·n² × the streak multiplier for clearing n lines in one move. The multiplier grows by 1 with each move that clears and resets after 3 moves without a clear. A move without a clear only counts toward that if some order and placement of the set's remaining pieces could have cleared a line (`Solver.canClear`); forced moves never count. Nothing on screen marks a free move. A full-board clear adds +300.
 - Unlimited undo, but only within the current set: a new deal clears the history, so a set can never be rerolled. Unlimited hint.
 - The game, including its undo history, is saved after every move and restored on launch. Stats: best score, games played, best streak, most lines at once, total lines. A game is counted when a new one starts.
 - Synthesized sound effects (nothing bundled) and haptics, each with a toggle.

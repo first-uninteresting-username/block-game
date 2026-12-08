@@ -80,12 +80,39 @@ class ScoringTest {
         assertEquals(1 + 10 * 3, clear.points)
         assertEquals(3, clear.state.streak)
 
-        var st = clear.state.copy(tray = listOf("dot", "dot", "dot"))
+        // Row 7 is one cell short (col 6), so every dot could clear it; placing elsewhere counts.
+        val cells = clear.state.cells.toMutableList()
+        for (c in 0 until 6) cells[7 * 8 + c] = 1
+        var st = clear.state.copy(cells = cells, tray = listOf("dot", "dot", "dot"))
         st = Game.place(st, 0, 4, 0)!!.state
         st = Game.place(st, 1, 4, 2)!!.state
         assertEquals(3, st.streak, "two dry moves keep the streak")
         st = Game.place(st, 2, 4, 4)!!.state
         assertEquals(0, st.streak, "third dry move resets it")
+    }
+
+    @Test
+    fun forcedDryMovesKeepTheStreak() {
+        // Nearly empty board: three dots can't complete any line, so no move counts.
+        val cells = MutableList(Board.CELLS) { 0 }
+        cells[63] = 1
+        var st = GameState(1, 0, cells, listOf("dot", "dot", "dot"), streak = 4, dry = 2)
+        st = Game.place(st, 0, 0, 0)!!.state
+        st = Game.place(st, 1, 2, 2)!!.state
+        assertEquals(2, st.dry)
+        assertEquals(4, st.streak)
+    }
+
+    @Test
+    fun canClearSeesMultiPieceClears() {
+        // Row 0 needs 4 cells: only h2 + h2 together complete it.
+        var board = 0L
+        for (c in 0 until 4) board = board or Board.bit(0, c)
+        val h2 = Piece.byId("h2")
+        assertTrue(Solver.canClear(board, listOf(h2, h2, null)))
+        assertFalse(Solver.canClear(board, listOf(h2, null, null)))
+        assertFalse(Solver.canClear(0L, listOf(Piece.byId("sq3"), Piece.byId("sq3"), Piece.byId("dot"))))
+        assertTrue(Solver.canClear(0L, listOf(Piece.byId("h5"), Piece.byId("h3"), null)))
     }
 
     @Test

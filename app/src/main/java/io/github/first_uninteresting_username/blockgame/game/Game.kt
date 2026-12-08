@@ -17,7 +17,10 @@ data class GameState(
     val score: Int = 0,
     /** Multiplier for the next clear minus one; grows with each clearing move. */
     val streak: Int = 0,
-    /** Moves since the last clear; at [Scoring.STREAK_GRACE] the streak resets. */
+    /**
+     * Moves since the last clear that could have cleared; at [Scoring.STREAK_GRACE] the
+     * streak resets. Moves where no clear was possible with the set's remaining pieces don't count.
+     */
     val dry: Int = 0,
     val linesCleared: Int = 0,
     val bestStreak: Int = 0,
@@ -101,7 +104,9 @@ object Game {
             points += Scoring.lines(lines.count, multiplier)
         } else {
             multiplier = 0
-            dry = state.dry + 1
+            // A move only counts against the streak if the pieces left in the set
+            // could have cleared something; forced dry moves are free.
+            dry = if (Solver.canClear(before, state.trayPieces)) state.dry + 1 else state.dry
             streak = if (dry >= Scoring.STREAK_GRACE) 0 else state.streak
         }
         val after = Board.clear(filled, lines)

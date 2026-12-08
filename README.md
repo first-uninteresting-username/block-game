@@ -21,7 +21,7 @@ Or add this repository's URL in [Obtainium](https://github.com/ImranR98/Obtainiu
 - You get three pieces at a time. Pieces don't rotate. When all three are placed, a new set is dealt.
 - Every full row and column clears.
 - Each placed cell scores 1 point. Clearing *n* lines in one move scores 10·*n*², times the streak multiplier.
-- Every move that clears raises the multiplier by 1 (×1, ×2, ×3…). Three moves in a row without a clear reset it.
+- Every move that clears raises the multiplier by 1 (×1, ×2, ×3…). Three moves in a row without a clear reset it. A move only counts if the pieces you had left could have cleared a line, so forced moves never cost you the streak.
 - Clearing the whole board scores +300.
 - The game ends when none of the remaining pieces fit.
 

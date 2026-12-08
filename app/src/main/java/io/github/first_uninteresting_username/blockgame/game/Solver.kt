@@ -48,6 +48,38 @@ object Solver {
     }
 
     /**
+     * Whether some order and placement of the non-null pieces of [tray] clears at least
+     * one line on [board]. Used to decide whether a move without a clear was forced.
+     */
+    fun canClear(board: Long, tray: List<Piece?>): Boolean {
+        val pieces = tray.filterNotNull()
+        // A line can only complete if its empty cells fit in the cells we have left.
+        val cells = pieces.sumOf { it.size }
+        val reachable = (0 until Board.SIZE).any { i ->
+            java.lang.Long.bitCount(Board.rowMasks[i] and board.inv()) <= cells ||
+                java.lang.Long.bitCount(Board.colMasks[i] and board.inv()) <= cells
+        }
+        if (!reachable) return false
+        val failed = Array(1 shl pieces.size) { HashSet<Long>() }
+        return clearSearch(board, pieces, (1 shl pieces.size) - 1, failed)
+    }
+
+    private fun clearSearch(board: Long, pieces: List<Piece>, remaining: Int, failed: Array<HashSet<Long>>): Boolean {
+        if (remaining == 0 || board in failed[remaining]) return false
+        for (i in pieces.indices) {
+            if (remaining and (1 shl i) == 0) continue
+            for (p in Board.placements(pieces[i])) {
+                if (board and p.mask != 0L) continue
+                val placed = board or p.mask
+                if (Board.fullLines(placed).count > 0) return true
+                if (clearSearch(placed, pieces, remaining and (1 shl i).inv(), failed)) return true
+            }
+        }
+        failed[remaining].add(board)
+        return false
+    }
+
+    /**
      * Best next move for the hint: the first step of a full solution if one exists,
      * otherwise the first step of the longest sequence that does fit. Null when no
      * piece fits at all.
